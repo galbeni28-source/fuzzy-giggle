@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSK Monitor - Ultra Edition</title>
+    <style>
+        :root {
+            --bg-color: #f2f2f7;
+            --card-bg: #ffffff;
+            --primary-blue: #007aff;
+            --danger-red: #ff3b30;
+            --success-yellow: #ffcc00;
+            --success-green: #34c759;
+        }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.3s;
+        }
+
+        body.alarm-red { background-color: var(--danger-red) !important; }
+
+        .app-container {
+            width: 90%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Lehrer Pult Details */
+        .student-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f1f7;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .kick-btn {
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* App Scroll-Area */
+        .scroll-area {
+            max-height: 350px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            border-radius: 20px;
+            padding: 10px;
+            border: 1px solid #e5e5ea;
+            text-align: left;
+            margin: 15px 0;
+        }
+
+        .category-label {
+            font-size: 10px;
+            font-weight: bold;
+            color: #8e8e93;
+            margin: 12px 0 5px 5px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .app-item {
+            padding: 10px 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            border: 1px solid #efeff4;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .app-item.selected {
+            background: #e5f1ff;
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .btn { width: 100%; padding: 16px; border-radius: 15px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-green { background: var(--success-green); color: white; }
+        .btn-red { background: var(--danger-red); color: white; }
+        .btn-yellow { background: var(--success-yellow); color: black; }
+
+        input.name-input { width: calc(100% - 32px); padding: 14px; border: 2px solid #d1d1d6; border-radius: 12px; font-size: 16px; margin-bottom: 10px; outline: none; }
+        input.name-input:focus { border-color: var(--primary-blue); }
+    </style>
+</head>
+<body id="mainBody">
+
+    <div id="teacherView" class="app-container">
+        <h2 style="color: var(--primary-blue);">RSK Lehrerpult</h2>
+        <div id="qrcode"></div>
+        <div id="adminArea">
+            <div style="font-size: 20px; font-weight: bold; margin: 10px 0;">Schüler online: <span id="countDisplay">0</span></div>
+            <div id="adminStudentList"></div>
+        </div>
+        <button class="btn btn-red" onclick="location.reload()" style="margin-top: 20px;">Sitzung beenden</button>
+    </div>
+
+    <div id="joinView" class="app-container hidden">
+        <h2 style="color: var(--primary-blue);">Lobby beitreten</h2>
+        <input type="text" class="name-input" id="userName" placeholder="Dein Vorname">
+        
+        <div class="scroll-area" id="appList">
+            <span class="category-label">Plattformen</span>
+            <div class="app-item" onclick="toggleApp(this)">Mebis <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Schulmanager <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">itslearning <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">IServ <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">WebUntis <span>Moton</span></div>
+
+            <span class="category-label">Learning Apps</span>
+            <div class="app-item" onclick="toggleApp(this)">Anton <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Mathegym <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">LearningApps <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Quizlet <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Kahoot <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Schlaukopf <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Bettermarks <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Duolingo <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">StudySmarter <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Sofatutor <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">BlinkLearning <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Cornelsen <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Klett <span>Moton</span></div>
+
+            <span class="category-label">Office & Recherche</span>
+            <div class="app-item" onclick="toggleApp(this)">Word <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Excel <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">PowerPoint <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">OneNote <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Google Docs <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Wikipedia <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">YouTube <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">ChatGPT <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">DeepL <span>Moton</span></div>
+
+            <span class="category-label">Kreativ & Tools</span>
+            <div class="app-item" onclick="toggleApp(this)">Canva <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">GoodNotes <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Notability <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">GeoGebra <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">Taschenrechner <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">BookCreator <span>Moton</span></div>
+            <div class="app-item" onclick="toggleApp(this)">SketchBook <span>Moton</span></div>
+        </div>
+        
+        <button class="btn btn-green" onclick="startMonitor()">STARTEN</button>
+    </div>
+
+    <div id="studentMonitor" class="app-container hidden">
+        <div id="statusTitle" style="padding: 15px; border-radius: 15px; font-weight: bold; color: var(--primary-blue); font-size: 22px;">Monitor aktiv</div>
+        <div style="font-size: 60px; margin: 30px 0;">🔒</div>
+        <p id="infoText" style="color: #666; font-size: 14px;"></p>
+        <button class="btn btn-yellow" id="finishBtn" onclick="setFinished()">FERTIG (Gelb schalten)</button>
+        <button class="btn btn-red" onclick="leaveLobby()" style="margin-top: 15px; opacity: 0.7;">LEAVEN</button>
+    </div>
+
+<script>
+    const body = document.getElementById('mainBody');
+    const urlParams = new URLSearchParams(window.location.search);
+    const lobbyId = urlParams.get('lobby');
+    let isFinished = false;
+
+    // Simulation der Datenbank via LocalStorage
+    function getStoredStudents() { return JSON.parse(localStorage.getItem('rsk_students') || '[]'); }
+    function setStoredStudents(arr) { localStorage.setItem('rsk_students', JSON.stringify(arr)); }
+
+    if (lobbyId) {
+        document.getElementById('teacherView').classList.add('hidden');
+        document.getElementById('joinView').classList.remove('hidden');
+    } else {
+        localStorage.removeItem('rsk_students'); // Neue Lobby = Leere Liste
+        const joinUrl = window.location.href + "?lobby=RSK-SESSION";
+        document.getElementById('qrcode').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(joinUrl)}">`;
+        setInterval(updateTeacherList, 1000); // Live-Update alle Sekunden
+    }
+
+    function toggleApp(el) { el.classList.toggle('selected'); }
+
+    function startMonitor() {
+        const name = document.getElementById('userName').value.trim();
+        const selectedCount = document.querySelectorAll('.app-item.selected').length;
+        let students = getStoredStudents();
+
+        if (!name) return alert("Gib deinen Namen ein!");
+        if (students.find(s => s.name === name)) return alert("Name wird schon verwendet!");
+        if (selectedCount === 0) return alert("Wähle mindestens eine App!");
+
+        // In "Datenbank" eintragen
+        students.push({ name: name, time: new Date().toLocaleTimeString() });
+        setStoredStudents(students);
+
+        document.getElementById('joinView').classList.add('hidden');
+        document.getElementById('studentMonitor').classList.remove('hidden');
+        document.getElementById('infoText').innerText = name + ", dein Monitor wird überwacht.";
+        
+        setupHeartbeat();
+    }
+
+    function updateTeacherList() {
+        const students = getStoredStudents();
+        const listDiv = document.getElementById('adminStudentList');
+        document.getElementById('countDisplay').innerText = students.length;
+        
+        listDiv.innerHTML = '';
+        students.forEach(s => {
+            const row = document.createElement('div');
+            row.className = 'student-row';
+            row.innerHTML = `<span>${s.name} <small>(${s.time})</small></span> <button class="kick-btn" onclick="kick('${s.name}')">KICK</button>`;
+            listDiv.appendChild(row);
+        });
+    }
+
+    function kick(name) {
+        let students = getStoredStudents();
+        setStoredStudents(students.filter(s => s.name !== name));
+    }
+
+    function leaveLobby() {
+        const name = document.getElementById('userName').value;
+        kick(name);
+        window.location.href = window.location.pathname;
+    }
+
+    function setFinished() {
+        isFinished = !isFinished;
+        const head = document.getElementById('statusTitle');
+        head.style.background = isFinished ? "var(--success-yellow)" : "transparent";
+        head.style.color = isFinished ? "black" : "var(--primary-blue)";
+        head.innerText = isFinished ? "Status: Fertig" : "Monitor aktiv";
+        body.classList.remove('alarm-red');
+    }
+
+    function setupHeartbeat() {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !isFinished) body.classList.add('alarm-red');
+            else body.classList.remove('alarm-red');
+        });
+    }
+</script>
+</body>
+</html>
